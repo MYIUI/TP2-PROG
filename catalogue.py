@@ -1,5 +1,6 @@
 import json
 from modeles import Composant, ProduitNumerique, Bundle
+from strategies.tri import StrategieTri
 
 
 class Catalogue:
@@ -38,16 +39,8 @@ class Catalogue:
     def obtenir(self, id: int) -> Composant | None:
         return self._produits.get(id)
 
-    def afficher_produits(self, tri: str, affichage: str) -> list[dict]:
-        produits = self.tous()
-
-        # Tri
-        if tri == "prix":
-            produits = sorted(produits, key=lambda p: p.prix_total())
-        elif tri == "popularite":
-            produits = sorted(produits, key=lambda p: p.nb_ventes, reverse=True)
-        elif tri == "nom":
-            produits = sorted(produits, key=lambda p: p.nom.lower())
+    def afficher_produits(self, tri: StrategieTri, affichage: str) -> list[dict]:
+        produits = tri.trier(self.tous())
 
         # Affichage
         resultat = []
