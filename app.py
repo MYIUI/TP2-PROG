@@ -1,6 +1,7 @@
 from flask import Flask, render_template, request
 from catalogue import Catalogue
 from strategies.tri import TriParNom, TriParPrix, TriParPopularite
+from strategies.affichage import AffichageCompact, AffichageDetaille
 
 app = Flask(__name__)
 catalogue = Catalogue("data/catalogue.json")
@@ -19,7 +20,13 @@ def index():
     }
     strategie_tri = strategies_tri.get(tri, TriParNom())
 
-    produits = catalogue.afficher_produits(strategie_tri, affichage)
+    strategies_affichage = {
+        "compact": AffichageCompact(),
+        "detaille": AffichageDetaille(),
+    }
+    strategie_affichage = strategies_affichage.get(affichage, AffichageCompact())
+
+    produits = catalogue.afficher_produits(strategie_tri, strategie_affichage)
 
     return render_template(
         "catalogue.html",
